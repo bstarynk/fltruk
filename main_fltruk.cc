@@ -69,7 +69,7 @@ version_fltruk(void)
     std::clog << "\t\t cf github.com/bstarynk/fltruk"
               << " & starynkevitch.net/Basile" << std::endl;
     std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
-                 " (France)" << std::endl;
+              " (France)" << std::endl;
 } // end version_fltruk
 
 /*** our arghandle_fltruk function should

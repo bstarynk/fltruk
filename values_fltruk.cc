@@ -385,6 +385,25 @@ fltruk_mark_scalar(struct fltruk_Value* val, struct fltruk_GarbCollData*gcd)
     return bool(vgc & 1);
 } // end fltruk_mark_scalar
 
+extern "C" fltruk_marksig_t fltruk_mark_composite;
+
+constexpr unsigned fltruk_nb_composite_mtx = 256;
+
+extern "C" std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_mtx];
+std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_mtx];
+
+bool
+fltruk_mark_composite(struct fltruk_Value* val, struct fltruk_GarbCollData*gcd)
+{
+    assert (val);
+    assert (gcd);
+    uint16_t vnum = val->valnum();
+    assert (vnum < fltruk_nb_composite_mtx);
+    std::lock_guard<std::recursive_mutex> gu(fltruk_composite_array_mtx[vnum]);
+    uint8_t vgc = val->gc_fetch_mark_or(1);
+    return bool(vgc & 1);
+} // end fltruk_mark_composite
+
 void
 fltruk_initialize_values(void)
 {
