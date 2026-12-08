@@ -277,6 +277,7 @@ fltruk_IntV::register_int_val(struct fltruk_IntV*p, intptr_t i)
     assert (vlen > 0 && vlen<USHRT_MAX);
     uint16_t ix = h % vlen;
     std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(ix);
+    lis.push_back(p);
 #warning unimplemented fltruk_IntV::register_int_val
     FLTRUK_VERBOSE("in register_int_val p@%p i=%ld",
                    (void*)p, (long)i);
