@@ -188,7 +188,7 @@ arghandle_fltruk(int argc, char**argv, int &i)
                            fltruk_program_name (), cmd, r);
             exit (EXIT_FAILURE);
         };
-        FLTRUK_VERBOSE("%s ran command %s",
+        FLTRUK_VERBOSE("%s ran successfully shell command: %s",
                        fltruk_program_name (), cmd);
         i += 2;
         return 2;
