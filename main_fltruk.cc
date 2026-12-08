@@ -48,13 +48,13 @@ usage_fltruk(void)
               << std::endl
               << "\t --arg | -A <ARGSTR>               # set argument for next plugin"
               << std::endl
-              << "\t --plugin | -P <PLUGIN>            # dlopen this plugin"
+              << "\t --cd | -C <NEWDIR>                # change the directory to NEWDIR"
+              << std::endl
+              << "\t --plugin | -P <PLUGIN>            # dlopen this plugin and run its fltruk_init"
+              << std::endl
+              << "                                     # with the previous ARGSTR; it should return true"
               << std::endl
               << "\t --threads | -T <NBTHREADS>        # number of working threads"
-              << std::endl
-              << "\t                                   # call its fltruk_init function"
-              << std::endl
-              << "\t                                   # with the const char* <ARGSTR>"
               << std::endl
               << "\t# cf github.com/bstarynk/fltruk" << std::endl;
 } // end usage_fltruk
@@ -109,6 +109,30 @@ arghandle_fltruk(int argc, char**argv, int &i)
                        i, fltruk_curarg.c_str());
         i += 2;
         return 2;
+    }
+    else if (i+1<argc && (strcmp("-C", argv[i]) == 0
+                          || strcmp("--cd", argv[i]) == 0)) {
+        const char*argdir = (argv[i+1]);
+        static char oldbuf[512];
+        memset(oldbuf, 0, sizeof(oldbuf));
+        static char newbuf[512];
+        memset(newbuf, 0, sizeof(newbuf));
+        const char*olddir = getcwd(oldbuf, sizeof(oldbuf)-2);
+        if (chdir(argdir)) {
+            FLTRUK_WARNING("%s failed to chdir %s: %s",
+                           fltruk_program_name (), argdir,
+                           strerror(errno));
+            exit (EXIT_FAILURE);
+        }
+        const char*newdir = getcwd(newbuf, sizeof(newbuf)-2);
+        if (!newdir) {
+            FLTRUK_WARNING("%s failed to getcwd after chdir %s: %s",
+                           fltruk_program_name (), argdir,
+                           strerror(errno));
+            exit (EXIT_FAILURE);
+        }
+        FLTRUK_VERBOSE("%s changed directory %s -> %s",
+                       fltruk_program_name(), olddir, newdir);
     }
     else if (i+1<argc && (strcmp("-P", argv[i]) == 0
                           || strcmp("--plugin", argv[i]) == 0)) {
@@ -201,7 +225,14 @@ fltruk_do_every_source_file (fltruk_source_file_handler_t*p, void*data)
 const char*
 fltruk_program_name(void)
 {
-    return fltruk_prog_argv[0];
+    static char progname[4096+4];
+    assert(sysconf(PATH_MAX) < (long) sizeof(progname)-2);
+    if (!progname[0]) {
+        if (!realpath(fltruk_prog_argv[0], progname))
+            FLTRUK_WARNING("%s: realpath of program failure (%s)",
+                           fltruk_prog_argv[0], strerror(errno));
+    };
+    return progname;
 } // end fltruk_program_name
 
 int
@@ -244,7 +275,8 @@ fltruk_dlsym (const char*name)
 }				 // end fltruk_dlsym
 
 
-extern "C" const char*source_directory_fltruk[]; // in generated _listfiles_.cc
+extern "C" const char source_directory_fltruk[]; // in generated _listfiles_.cc
+
 int
 main(int argc, char**argv)
 {
@@ -263,6 +295,30 @@ main(int argc, char**argv)
             version_fltruk();
             return 0;
         };
+    };
+    {
+        static char fltruk_gitbuf_env[256];
+        snprintf(fltruk_gitbuf_env, sizeof(fltruk_gitbuf_env)-1,
+                 "FLTRUK_SHORTGIT=%s", FLTRUK_SHORTGIT);
+        putenv(fltruk_gitbuf_env);
+    };
+    {
+        static char fltruk_srcbuf_env[512];
+        snprintf(fltruk_srcbuf_env, sizeof(fltruk_srcbuf_env)-1,
+                 "FLTRUK_SRCDIR=%s", source_directory_fltruk);
+        putenv(fltruk_srcbuf_env);
+    };
+    {
+        static char fltruk_pidbuf_env[40];
+        snprintf(fltruk_pidbuf_env, sizeof(fltruk_pidbuf_env)-1,
+                 "FLTRUK_PID=%ld", (long)getpid());
+        putenv(fltruk_pidbuf_env);
+    };
+    {
+        static char fltruk_progbuf_env[512];
+        snprintf(fltruk_progbuf_env, sizeof(fltruk_progbuf_env)-1,
+                 "FLTRUK_PROGRAM=%s", fltruk_program_name());
+        putenv(fltruk_progbuf_env);
     };
     fltruk_initialize_values();
     int r = Fl::args(argc, argv, iarg, arghandle_fltruk);
