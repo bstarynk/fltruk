@@ -51,8 +51,9 @@ usage_fltruk(void)
               << "\t --cd | -C <NEWDIR>                # change the directory to NEWDIR"
               << std::endl
               << "\t --plugin | -P <PLUGIN>            # dlopen this plugin and run its fltruk_init"
-              << std::endl
               << "                                     # with the previous ARGSTR; it should return true"
+              << std::endl
+              << "\t --shell | -S <SHELLCMD>           # run with system(3) the given SHELLCMD"
               << std::endl
               << "\t --threads | -T <NBTHREADS>        # number of working threads"
               << std::endl
@@ -133,6 +134,8 @@ arghandle_fltruk(int argc, char**argv, int &i)
         }
         FLTRUK_VERBOSE("%s changed directory %s -> %s",
                        fltruk_program_name(), olddir, newdir);
+        i += 2;
+        return 2;
     }
     else if (i+1<argc && (strcmp("-P", argv[i]) == 0
                           || strcmp("--plugin", argv[i]) == 0)) {
@@ -173,6 +176,23 @@ arghandle_fltruk(int argc, char**argv, int &i)
         i += 2;
         return 2;
     }
+
+    else if (i+1<argc && (strcmp("-S", argv[i]) == 0
+                          || strcmp("--shell", argv[i]) == 0)) {
+        const char*cmd = argv[i+1];
+        assert(cmd);
+        fflush(nullptr);
+        int r = system(cmd);
+        if (r>0) {
+            FLTRUK_WARNING("%s failed to run shell command %s (code %d)",
+                           fltruk_program_name (), cmd, r);
+            exit (EXIT_FAILURE);
+        };
+        FLTRUK_VERBOSE("%s ran command %s",
+                       fltruk_program_name (), cmd);
+        i += 2;
+        return 2;
+    }
     else if (i+1<argc &&  (strcmp("-T", argv[i]) == 0
                            || strcmp("--threads", argv[i]) == 0)) {
         int nbthr = atoi(argv[i+1]);
@@ -183,6 +203,12 @@ arghandle_fltruk(int argc, char**argv, int &i)
             exit (EXIT_FAILURE);
         };
         fltruk_nbthreads = nbthr;
+        static char nbtbuf[40];
+        snprintf(nbtbuf, sizeof(nbtbuf)-1, "FLTRUK_NBTHREADS=%d", nbthr);
+        putenv(nbtbuf);
+        FLTRUK_VERBOSE("%s will use %d threads", fltruk_program_name(), fltruk_nbthreads);
+        i += 2;
+        return 2;
     }
     return 0;
 } // end arghandle_fltruk
@@ -301,20 +327,14 @@ main(int argc, char**argv)
         snprintf(fltruk_gitbuf_env, sizeof(fltruk_gitbuf_env)-1,
                  "FLTRUK_SHORTGIT=%s", FLTRUK_SHORTGIT);
         putenv(fltruk_gitbuf_env);
-    };
-    {
         static char fltruk_srcbuf_env[512];
         snprintf(fltruk_srcbuf_env, sizeof(fltruk_srcbuf_env)-1,
                  "FLTRUK_SRCDIR=%s", source_directory_fltruk);
         putenv(fltruk_srcbuf_env);
-    };
-    {
         static char fltruk_pidbuf_env[40];
         snprintf(fltruk_pidbuf_env, sizeof(fltruk_pidbuf_env)-1,
                  "FLTRUK_PID=%ld", (long)getpid());
         putenv(fltruk_pidbuf_env);
-    };
-    {
         static char fltruk_progbuf_env[512];
         snprintf(fltruk_progbuf_env, sizeof(fltruk_progbuf_env)-1,
                  "FLTRUK_PROGRAM=%s", fltruk_program_name());
