@@ -383,13 +383,19 @@ struct fltruk_NodeV : fltruk_Value {
     friend const struct fltruk_NodeV* fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv);
     friend const struct fltruk_NodeV* fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...);
     friend const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...);
-    const struct fltruk_ObjectV* nodconn;
+  const struct fltruk_ObjectV* nodconn;
+  const fltruk_Value** nodsons;
+  const unsigned nodarity;
     // its _vnum relates to the list in fltruk_composite_vect
     static fltruk_MethodDict meth_node_dict;
+  /// to compute the hash
+  static uint32_t initial_hash_for_conn(const fltruk_ObjectV*conn);
+  static uint32_t combine_hash_for_son(uint32_t h, const fltruk_Value*son, int sonix);
 private:
-    fltruk_NodeV(const fltruk_ObjectV*conn, uint16_t n, uint32_t h)
+  fltruk_NodeV(const fltruk_ObjectV*conn, uint16_t n, uint32_t h, const fltruk_Value**arr, unsigned arity)
         : fltruk_Value(fltruk_Vtype::NodeTy, n, h,
-                       meth_node_dict), nodconn(conn) {
+                       meth_node_dict),
+          nodconn(conn), nodsons(arr), nodarity(arity) {
         assert(conn);
     };
     fltruk_NodeV(const fltruk_NodeV&) = delete;
