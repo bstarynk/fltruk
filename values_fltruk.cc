@@ -405,13 +405,32 @@ extern "C" constexpr const unsigned fltruk_small_size= 256;
 const struct fltruk_NodeV*
 fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...)
 {
-    struct fltruk_NodeV*res = nullptr;
+    va_list al;
     if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
         return nullptr;
-#warning fltruk_make_node_vlis incomplete
-    FLTRUK_WARNING("incomplete fltruk_make_node_vlis conn@%p", conn);
-    abort();
-    return res;
+    const fltruk_Value* smallarr[fltruk_small_size];
+    if (nbsons < fltruk_small_size) {
+        for (unsigned i=0; i<nbsons; i++)
+            smallarr[i] = nullptr;
+        va_start(al, nbsons);
+        for (unsigned i=0; i<nbsons; i++)
+            smallarr[i] = va_arg(al, fltruk_Value*);
+        va_end(al);
+        return fltruk_make_node_arr(conn, nbsons, smallarr);
+    }
+    else { /* big */
+        const struct fltruk_NodeV*res = nullptr;
+        const fltruk_Value**bigarr = new const fltruk_Value* [nbsons];
+        for (unsigned i=0; i<nbsons; i++)
+            bigarr[i] = nullptr;
+        va_start(al, nbsons);
+        for (unsigned i=0; i<nbsons; i++)
+            bigarr[i] = va_arg(al, fltruk_Value*);
+        va_end(al);
+        res = fltruk_make_node_arr(conn, nbsons, bigarr);
+        delete[] bigarr;
+        return res;
+    }
 } // end fltruk_make_node_vlis
 
 const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...)

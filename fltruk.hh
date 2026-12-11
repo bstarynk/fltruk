@@ -43,6 +43,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstdio>
+#include <cstdarg>
 #include <climits>
 #include <cmath>
 #include <fstream>
