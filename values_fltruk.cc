@@ -355,15 +355,23 @@ fltruk_MethodDict fltruk_NodeV::meth_node_dict("Node");
 const struct fltruk_NodeV*
 fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv)
 {
-    struct fltruk_NodeV*res = nullptr;
-    if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
-        return nullptr;
-    if (arrv == nullptr)
-        nbsons = 0;
+  constexpr const int smalldim = 256;
+  struct fltruk_Value* smallarr[smalldim];
+  struct fltruk_NodeV*res = nullptr;
+  if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
+    return nullptr;
+  if (arrv == nullptr)
+    nbsons = 0;
+  if (nbsons < smalldim) {
+    memset(smallarr, 0, sizeof(fltruk_Value*)*smalldim);
+    for (int ix=0; ix<(int)nbsons; ix++) {
+    }
+  } else {
+  }
 #warning fltruk_make_node_arr incomplete
-    FLTRUK_WARNING("incomplete fltruk_make_node_arr conn@%p", conn);
-    abort();
-    return res;
+  FLTRUK_WARNING("incomplete fltruk_make_node_arr conn@%p", conn);
+  abort();
+  return res;
 } // end fltruk_make_node_arr
 
 const struct fltruk_NodeV*
@@ -389,6 +397,25 @@ const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*co
     return res;
 } // end fltruk_make_node_ended
 
+
+uint32_t
+fltruk_NodeV::initial_hash_for_conn(const fltruk_ObjectV*conn){
+  assert(conn!=nullptr && conn->valtype()==fltruk_Vtype::ObjectTy);
+  return 3*conn->valhash() ^ 31;
+} // end fltruk_NodeV::initial_hash_for_conn
+
+
+uint32_t
+fltruk_NodeV::combine_hash_for_son(uint32_t h, const fltruk_Value*son, int sonix)
+{
+  uint32_t rh= 0;
+#warning unimplemented fltruk_NodeV::combine_hash_for_son
+  FLTRUK_WARNING("unimplemented combine_hash_for_son");
+  abort();
+  return rh;
+} // end fltruk_NodeV::combine_hash_for_son
+
+////////////////
 fltruk_MethodDict fltruk_ObjectV::meth_object_dict("Object");
 
 const struct fltruk_ObjectV*
