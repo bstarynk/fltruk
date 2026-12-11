@@ -413,7 +413,7 @@ fltruk_initialize_values(void)
     fltruk_scalar_vect.reserve(4096);
     fltruk_composite_vect.reserve(2048);
 #warning incomplete fltruk_initialize_values
-    FLTRUK_WARNING("incomplete fltruk_initialize_valuesé");
+    FLTRUK_WARNING("incomplete fltruk_initialize_values");
     inited = true;
 } // end fltruk_initialize_values
 
