@@ -369,10 +369,38 @@ fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const st
         sonarr[ix] = arrv[ix];
         h = fltruk_NodeV::combine_hash_for_son(h, sonarr[ix], ix);
     };
+    std::lock_guard gu(fltruk_composite_mtx);
+    size_t vlen = fltruk_composite_vect.size();
+    assert (vlen > 0 && vlen<USHRT_MAX);
     assert(h != 0);
+    uint16_t num = h % vlen;
+    std::list<fltruk_Value*>& lis = fltruk_composite_vect.at(num);
+    for (auto it: lis) {
+        const fltruk_Value* p = it;
+        assert (p != nullptr);
+        if (p->valtype() == fltruk_Vtype::NodeTy) {
+            const fltruk_NodeV* pn = reinterpret_cast<const fltruk_NodeV*>(p);
+            if (pn->conn() != conn)
+                continue;
+            if (pn->arity() != nbsons)
+                continue;
+            if (pn->valhash() != h)
+                continue;
+            for (unsigned i=0; i<nbsons; i++)
+                if (pn->son_ranked(i) != arrv[i])
+                    continue;
+            if (sonarr)
+                delete sonarr;
+            return pn;
+        }
+    }
     res = new fltruk_NodeV(conn, nbsons&USHRT_MAX, h, sonarr, nbsons);
+    lis.push_back(res);
     return res;
 } // end fltruk_make_node_arr
+
+
+extern "C" constexpr const unsigned fltruk_small_size= 256;
 
 const struct fltruk_NodeV*
 fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...)

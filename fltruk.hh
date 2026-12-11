@@ -400,14 +400,37 @@ private:
     };
     fltruk_NodeV(const fltruk_NodeV&) = delete;
     const fltruk_NodeV& operator = (const fltruk_NodeV&) = delete;
+public:
+    const struct fltruk_ObjectV*conn() const {
+        return nodconn;
+    };
+    unsigned arity() const {
+        return nodarity;
+    };
+    const fltruk_Value* nth_son(int n) const {
+        if (n<0)
+            n += nodarity;
+        if (n>=0 && n<(int)nodarity)
+            return nodsons[n];
+        return nullptr;
+    };
+    const fltruk_Value*son_ranked(unsigned r) const {
+        if (r<nodarity)
+            return nodsons[r];
+        return nullptr;
+    }
 };                              // end struct fltruk_NodeV
 
+
+
+////////////////
 extern "C" const struct fltruk_ObjectV* fltruk_make_object(void);
 
 struct fltruk_ObjectV : fltruk_Value {
     friend const struct fltruk_ObjectV* fltruk_make_object(void);
     // its _vnum relates to the list in fltruk_composite_vect
     static fltruk_MethodDict meth_object_dict;
+#warning incomplete struct fltruk_ObjectV
 };
 
 /********
