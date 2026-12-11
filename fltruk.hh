@@ -359,7 +359,6 @@ struct fltruk_StringV : fltruk_Value {
     const std::string strval;
     // its _vnum relates to the list in fltruk_scalar_vect
     static fltruk_MethodDict meth_string_dict;
-    static uint16_t register_string_val(struct fltruk_StringV*p, const std::string s);
     static uint32_t hash_string(const std::string str);
     const std::string str_val (void) const {
         return strval;
@@ -373,6 +372,37 @@ private:
 
 
 
+extern "C" const struct fltruk_NodeV* fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv);
+extern "C" const struct fltruk_NodeV* fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...);
+extern "C" const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...);
+
+#define FLTRUK_NODE_MAKE(Conn,...) fltruk_make_node_ended((Conn),##__VA_ARGS__,nullptr)
+
+
+struct fltruk_NodeV : fltruk_Value {
+    friend const struct fltruk_NodeV* fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv);
+    friend const struct fltruk_NodeV* fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...);
+    friend const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...);
+    const struct fltruk_ObjectV* nodconn;
+    // its _vnum relates to the list in fltruk_composite_vect
+    static fltruk_MethodDict meth_node_dict;
+private:
+    fltruk_NodeV(const fltruk_ObjectV*conn, uint16_t n, uint32_t h)
+        : fltruk_Value(fltruk_Vtype::NodeTy, n, h,
+                       meth_node_dict), nodconn(conn) {
+        assert(conn);
+    };
+    fltruk_NodeV(const fltruk_NodeV&) = delete;
+    const fltruk_NodeV& operator = (const fltruk_NodeV&) = delete;
+};                              // end struct fltruk_NodeV
+
+extern "C" const struct fltruk_ObjectV* fltruk_make_object(void);
+
+struct fltruk_ObjectV : fltruk_Value {
+    friend const struct fltruk_ObjectV* fltruk_make_object(void);
+    // its _vnum relates to the list in fltruk_composite_vect
+    static fltruk_MethodDict meth_object_dict;
+};
 
 /********
  ** for GNU emacs...
