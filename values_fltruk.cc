@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Description:
- *      This file is the values file of fltruk
+ *      This file is the values_fltruk.cc file of fltruk
  *      © Copyright (C) 2026, Basile Starynkevitch, France
  *       <basile@starynkevitch.net>
  * It is GPLv3+ licensed (or CeCILL in France)
@@ -265,26 +265,6 @@ fltruk_prime_lessequal_ranked (uint64_t n, int*prank)
 
 fltruk_MethodDict fltruk_IntV::meth_int_dict("Int");
 
-uint16_t
-fltruk_IntV::register_int_val(struct fltruk_IntV*p, intptr_t i)
-{
-    // this is called by the constructor, whih is called by fltruk_make_int
-    assert(p != nullptr && p->valtype() == fltruk_Vtype::IntTy);
-    uint32_t h = fltruk_IntV::hash_int(i);
-    assert (h>0);
-    std::lock_guard gu(fltruk_scalar_mtx);
-    size_t vlen = fltruk_scalar_vect.size();
-    assert (vlen > 0 && vlen<USHRT_MAX);
-    uint16_t ix = h % vlen;
-    std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(ix);
-    lis.push_back(p);
-#warning unimplemented fltruk_IntV::register_int_val
-    FLTRUK_VERBOSE("in register_int_val p@%p i=%ld",
-                   (void*)p, (long)i);
-    asm volatile("nop; nop; nop; nop");
-    fflush(nullptr);
-    throw std::runtime_error("register_int_val");
-} // end fltruk_IntV::register_int_val
 
 const fltruk_IntV*
 fltruk_make_int(intptr_t i)
@@ -295,7 +275,8 @@ fltruk_make_int(intptr_t i)
     std::lock_guard gu(fltruk_scalar_mtx);
     size_t vlen = fltruk_scalar_vect.size();
     assert (vlen > 0 && vlen<USHRT_MAX);
-    std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(h % vlen);
+    uint16_t num = h % vlen;
+    std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(num);
     for (auto it: lis) {
         const fltruk_Value* p = it;
         assert (p != nullptr);
@@ -305,7 +286,7 @@ fltruk_make_int(intptr_t i)
                 return pi;
         }
     }
-    res = new fltruk_IntV(i);
+    res = new fltruk_IntV(i, num, h);
     lis.push_back(res);
     fltrk_nb_scalars.fetch_add(1);
     res->_vnum = h % vlen;
@@ -314,34 +295,7 @@ fltruk_make_int(intptr_t i)
 
 fltruk_MethodDict fltruk_DoubleV::meth_double_dict("Double");
 
-uint16_t
-fltruk_DoubleV::register_double_val(struct fltruk_DoubleV*p, double x)
-{
-    assert(p != nullptr && p->valtype() == fltruk_Vtype::DoubleTy);
-#warning unimplemented fltruk_DoubleV::register_double_val
-    FLTRUK_VERBOSE("in register_double_val pd@%p x=%g",
-                   (void*)p, x);
-    asm volatile("nop; nop; nop; nop");
-    fflush(nullptr);
-    throw std::runtime_error("register_double_val");
-} // end fltruk_DoubleV::register_double_val
-
-
-
-
 fltruk_MethodDict fltruk_StringV::meth_string_dict("String");
-
-uint16_t
-fltruk_StringV::register_string_val(struct fltruk_StringV*p, const std::string s)
-{
-    assert(p != nullptr && p->valtype() == fltruk_Vtype::StringTy);
-#warning unimplemented fltruk_StringV::register_string_val
-    FLTRUK_VERBOSE("in register_string_val pd@%p s='%s'",
-                   (void*)p, s.c_str());
-    asm volatile("nop; nop; nop; nop");
-    fflush(nullptr);
-    throw std::runtime_error("register_string_val");
-} // end fltruk_StringV::register_string_val
 
 
 uint32_t
@@ -370,6 +324,8 @@ fltruk_StringV::hash_string(const std::string str)
     return h;
 } // end fltruk_StringV::hash_string
 
+
+
 extern "C" fltruk_marksig_t fltruk_mark_scalar;
 constexpr unsigned fltruk_nb_scalar_mtx = 256;
 extern "C" std::recursive_mutex fltruk_scalar_array_mtx[fltruk_nb_scalar_mtx];
@@ -393,6 +349,59 @@ constexpr unsigned fltruk_nb_composite_mtx = 256;
 extern "C" std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_mtx];
 std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_mtx];
 
+fltruk_MethodDict fltruk_NodeV::meth_node_dict("Node");
+
+
+const struct fltruk_NodeV*
+fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv)
+{
+    struct fltruk_NodeV*res = nullptr;
+    if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
+        return nullptr;
+    if (arrv == nullptr)
+        nbsons = 0;
+#warning fltruk_make_node_arr incomplete
+    FLTRUK_WARNING("incomplete fltruk_make_node_arr conn@%p", conn);
+    abort();
+    return res;
+} // end fltruk_make_node_arr
+
+const struct fltruk_NodeV*
+fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...)
+{
+    struct fltruk_NodeV*res = nullptr;
+    if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
+        return nullptr;
+#warning fltruk_make_node_vlis incomplete
+    FLTRUK_WARNING("incomplete fltruk_make_node_vlis conn@%p", conn);
+    abort();
+    return res;
+} // end fltruk_make_node_vlis
+
+const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...)
+{
+    struct fltruk_NodeV*res = nullptr;
+    if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
+        return nullptr;
+#warning fltruk_make_node_ended incomplete
+    FLTRUK_WARNING("incomplete fltruk_make_node_ended conn@%p", conn);
+    abort();
+    return res;
+} // end fltruk_make_node_ended
+
+fltruk_MethodDict fltruk_ObjectV::meth_object_dict("Object");
+
+const struct fltruk_ObjectV*
+fltruk_make_object(void)
+{
+    struct fltruk_ObjectV*res = nullptr;
+#warning fltruk_make_object incomplete
+    FLTRUK_WARNING("incomplete fltruk_make_object");
+    abort();
+    return res;
+} // end fltruk_make_object
+
+
 bool
 fltruk_mark_composite(struct fltruk_Value* val, struct fltruk_GarbCollData*gcd)
 {
@@ -412,8 +421,6 @@ fltruk_initialize_values(void)
     assert (!inited);
     fltruk_scalar_vect.reserve(4096);
     fltruk_composite_vect.reserve(2048);
-#warning incomplete fltruk_initialize_values
-    FLTRUK_WARNING("incomplete fltruk_initialize_values");
     inited = true;
 } // end fltruk_initialize_values
 
