@@ -355,23 +355,23 @@ fltruk_MethodDict fltruk_NodeV::meth_node_dict("Node");
 const struct fltruk_NodeV*
 fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const struct fltruk_Value**arrv)
 {
-  constexpr const int smalldim = 256;
-  struct fltruk_Value* smallarr[smalldim];
-  struct fltruk_NodeV*res = nullptr;
-  if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
-    return nullptr;
-  if (arrv == nullptr)
-    nbsons = 0;
-  if (nbsons < smalldim) {
-    memset(smallarr, 0, sizeof(fltruk_Value*)*smalldim);
-    for (int ix=0; ix<(int)nbsons; ix++) {
+    struct fltruk_NodeV*res = nullptr;
+    if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
+        return nullptr;
+    uint32_t h = fltruk_NodeV::initial_hash_for_conn(conn);
+    if (arrv == nullptr)
+        nbsons = 0;
+    const struct fltruk_Value**sonarr = nullptr;
+    if (nbsons > 0) {
+        sonarr = new const struct fltruk_Value*[nbsons];
     }
-  } else {
-  }
-#warning fltruk_make_node_arr incomplete
-  FLTRUK_WARNING("incomplete fltruk_make_node_arr conn@%p", conn);
-  abort();
-  return res;
+    for (int ix=0; ix<(int)nbsons; ix++) {
+        sonarr[ix] = arrv[ix];
+        h = fltruk_NodeV::combine_hash_for_son(h, sonarr[ix], ix);
+    };
+    assert(h != 0);
+    res = new fltruk_NodeV(conn, nbsons&USHRT_MAX, h, sonarr, nbsons);
+    return res;
 } // end fltruk_make_node_arr
 
 const struct fltruk_NodeV*
@@ -399,20 +399,24 @@ const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*co
 
 
 uint32_t
-fltruk_NodeV::initial_hash_for_conn(const fltruk_ObjectV*conn){
-  assert(conn!=nullptr && conn->valtype()==fltruk_Vtype::ObjectTy);
-  return 3*conn->valhash() ^ 31;
+fltruk_NodeV::initial_hash_for_conn(const fltruk_ObjectV*conn) {
+    assert(conn!=nullptr && conn->valtype()==fltruk_Vtype::ObjectTy);
+    return 3*conn->valhash() ^ 31;
 } // end fltruk_NodeV::initial_hash_for_conn
 
 
 uint32_t
-fltruk_NodeV::combine_hash_for_son(uint32_t h, const fltruk_Value*son, int sonix)
+fltruk_NodeV::combine_hash_for_son(uint32_t h, const fltruk_Value*son, int ix)
 {
-  uint32_t rh= 0;
-#warning unimplemented fltruk_NodeV::combine_hash_for_son
-  FLTRUK_WARNING("unimplemented combine_hash_for_son");
-  abort();
-  return rh;
+    uint32_t rh= 0;
+    if (son)
+        rh = (h*313) ^ (ix + 7*son->valhash());
+    else
+        rh = (h*233) ^ (ix*137);
+    if (rh == 0)
+        rh = (ix&0xfff) + 13;
+    assert(rh>0);
+    return rh;
 } // end fltruk_NodeV::combine_hash_for_son
 
 ////////////////
