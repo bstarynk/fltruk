@@ -244,14 +244,6 @@ protected:
         assert (num > 0);
         assert (hash > 0);
     };
-    fltruk_Value(fltruk_Vtype ty, nullptr_t,
-                 uint32_t hash, fltruk_MethodDict&mdict)
-        : _vtype(ty), _vgc(0), _vnum(0), _vhash(hash),
-          _vmethdict(&mdict) {
-        assert (ty > fltruk_Vtype::_Notype
-                && ty < fltruk_Vtype::_LastTy);
-        assert (hash > 0);
-    };
     ~fltruk_Value() {
         fltruk_methsig_t* dm
             = _vmethdict->find_meth_sel(fltruk_Selector::DestroySel);
@@ -301,7 +293,6 @@ struct fltruk_IntV : fltruk_Value {
     const intptr_t ival;
     // its _vnum relates to the list in fltruk_scalar_vect
     static fltruk_MethodDict meth_int_dict;
-    static uint16_t register_int_val(struct fltruk_IntV*p, intptr_t i);
     static uint32_t hash_int(intptr_t i) {
         uint32_t h = (uint32_t)((i*4637) ^ (i>>10));
         if (h == 0)
@@ -312,12 +303,10 @@ struct fltruk_IntV : fltruk_Value {
     intptr_t int_val (void) const {
         return ival;
     };
-protected:
-    fltruk_IntV(intptr_t v=0, uint32_t h=0)
-        : fltruk_Value(fltruk_Vtype::IntTy, nullptr, h?h:hash_int(v),
-                       meth_int_dict), ival(v) {
-        _vnum = register_int_val(this, v);
-    };
+private:
+    fltruk_IntV(intptr_t v, uint16_t n, uint32_t h)
+        : fltruk_Value(fltruk_Vtype::IntTy, n, h?h:hash_int(v),
+                       meth_int_dict), ival(v) {};
 };                              // end struct fltruk_IntV
 
 
@@ -328,8 +317,6 @@ struct fltruk_DoubleV : fltruk_Value {
     // its _vnum relates to the list in fltruk_scalar_vect
     const double  dval;
     static fltruk_MethodDict meth_double_dict;
-    static uint16_t register_double_val(struct fltruk_DoubleV*p,
-                                        double x);
     static uint32_t hash_double(double d) {
         uint32_t h = 0;
         if (std::isnan(d))
@@ -356,10 +343,9 @@ struct fltruk_DoubleV : fltruk_Value {
     double double_val (void) const {
         return dval;
     };
-protected:
-    fltruk_DoubleV(double v=0.0, uint32_t h=0)
-        : fltruk_Value(fltruk_Vtype::DoubleTy, h?h:hash_double(v),
-                       register_double_val(this, v),
+private:
+    fltruk_DoubleV(double v, uint16_t n, uint32_t h)
+        : fltruk_Value(fltruk_Vtype::DoubleTy, n, h?h:hash_double(v),
                        meth_double_dict), dval(v) {
     };
 };                              // end struct fltruk_DoubleV
@@ -378,10 +364,9 @@ struct fltruk_StringV : fltruk_Value {
     const std::string str_val (void) const {
         return strval;
     };
-protected:
-    fltruk_StringV(const std::string&str)
-        : fltruk_Value(fltruk_Vtype::StringTy, hash_string(str),
-                       register_string_val(this, str),
+private:
+    fltruk_StringV(const std::string&str, uint16_t n, uint32_t h)
+        : fltruk_Value(fltruk_Vtype::StringTy, n, h,
                        meth_string_dict), strval(str) {
     };
 };                              // end struct fltruk_StringV
