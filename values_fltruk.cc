@@ -32,11 +32,11 @@ extern "C" const uint64_t fltruk_primes_tab[];
 
 static std::recursive_mutex fltruk_scalar_mtx;
 static std::vector<std::list<fltruk_Value*>> fltruk_scalar_vect;
-static std::atomic<unsigned> fltrk_nb_scalars;
+static std::atomic<unsigned> fltruk_nb_scalars;
 
 static std::recursive_mutex fltruk_composite_mtx;
 static std::vector<std::list<fltruk_Value*>> fltruk_composite_vect;
-static std::atomic<unsigned> fltrk_nb_composites;
+static std::atomic<unsigned> fltruk_nb_composites;
 
 
 const uint64_t fltruk_primes_tab[] = {
@@ -288,7 +288,7 @@ fltruk_make_int(intptr_t i)
     }
     res = new fltruk_IntV(i, num, h);
     lis.push_back(res);
-    fltrk_nb_scalars.fetch_add(1);
+    fltruk_nb_scalars.fetch_add(1);
     res->_vnum = h % vlen;
     return res;
 } // end fltruk_make_int
@@ -319,7 +319,7 @@ fltruk_make_double(double x)
     };
     res = new fltruk_DoubleV(x, num, h);
     lis.push_back(res);
-    fltrk_nb_scalars.fetch_add(1);
+    fltruk_nb_scalars.fetch_add(1);
     return res;
 } // end fltruk_make_double
 
@@ -382,7 +382,7 @@ fltruk_make_string(const std::string&str)
     }
     res = new fltruk_StringV(str, num, h);
     lis.push_back(res);
-    fltrk_nb_scalars.fetch_add(1);
+    fltruk_nb_scalars.fetch_add(1);
     return res;
 } // end fltruk_make_string
 
@@ -479,6 +479,7 @@ fltruk_make_node_arr(const struct fltruk_ObjectV*conn, unsigned nbsons, const st
     }
     res = new fltruk_NodeV(conn, nbsons&USHRT_MAX, h, sonarr, nbsons);
     lis.push_back(res);
+    fltruk_nb_composites.fetch_add(1);
     return res;
 } // end fltruk_make_node_arr
 
