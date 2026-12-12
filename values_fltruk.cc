@@ -351,11 +351,42 @@ fltruk_StringV::hash_string(const std::string str)
         ps += nb;
     };
     if (h == 0)
-        h = bytsiz+1;
+        h = (bytsiz&0xffff)+11;
     return h;
 } // end fltruk_StringV::hash_string
 
 
+const fltruk_StringV*
+fltruk_make_string(const std::string&str)
+{
+    fltruk_StringV*res = nullptr;
+    uint32_t h = fltruk_StringV::hash_string(str);
+    if (h == 0) // invalid UTF8
+        return nullptr;
+    assert (h > 0);
+    std::lock_guard gu(fltruk_scalar_mtx);
+    size_t vlen = fltruk_scalar_vect.size();
+    assert (vlen > 0 && vlen<USHRT_MAX);
+    uint16_t num = h % vlen;
+    std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(num);
+    for (auto it: lis) {
+        const fltruk_Value* p = it;
+        assert (p != nullptr);
+        if (p->valtype() == fltruk_Vtype::StringTy) {
+            const fltruk_StringV* ps = reinterpret_cast<const fltruk_StringV*>(p);
+            if (ps->valhash() == h) {
+                if (0 == ps->str_val().compare(str))
+                    return ps;
+            }
+        }
+    }
+    res = new fltruk_StringV(str, num, h);
+    lis.push_back(res);
+    fltrk_nb_scalars.fetch_add(1);
+    return res;
+} // end fltruk_make_string
+
+////////////////
 
 extern "C" fltruk_marksig_t fltruk_mark_scalar;
 constexpr unsigned fltruk_nb_scalar_mtx = 256;
@@ -381,6 +412,27 @@ extern "C" std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_m
 std::recursive_mutex fltruk_composite_array_mtx[fltruk_nb_composite_mtx];
 
 fltruk_MethodDict fltruk_NodeV::meth_node_dict("Node");
+
+uint32_t
+fltruk_NodeV::initial_hash_for_conn(const fltruk_ObjectV*conn) {
+    assert(conn!=nullptr && conn->valtype()==fltruk_Vtype::ObjectTy);
+    return 3*conn->valhash() ^ 31;
+} // end fltruk_NodeV::initial_hash_for_conn
+
+
+uint32_t
+fltruk_NodeV::combine_hash_for_son(uint32_t h, const fltruk_Value*son, int ix)
+{
+    uint32_t rh= 0;
+    if (son)
+        rh = (h*313) ^ (ix + 7*son->valhash());
+    else
+        rh = (h*233) ^ (ix*137);
+    if (rh == 0)
+        rh = (ix&0xfff) + 13;
+    assert(rh>0);
+    return rh;
+} // end fltruk_NodeV::combine_hash_for_son
 
 
 const struct fltruk_NodeV*
@@ -498,27 +550,6 @@ fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...)
     return res;
 } // end fltruk_make_node_ended
 
-
-uint32_t
-fltruk_NodeV::initial_hash_for_conn(const fltruk_ObjectV*conn) {
-    assert(conn!=nullptr && conn->valtype()==fltruk_Vtype::ObjectTy);
-    return 3*conn->valhash() ^ 31;
-} // end fltruk_NodeV::initial_hash_for_conn
-
-
-uint32_t
-fltruk_NodeV::combine_hash_for_son(uint32_t h, const fltruk_Value*son, int ix)
-{
-    uint32_t rh= 0;
-    if (son)
-        rh = (h*313) ^ (ix + 7*son->valhash());
-    else
-        rh = (h*233) ^ (ix*137);
-    if (rh == 0)
-        rh = (ix&0xfff) + 13;
-    assert(rh>0);
-    return rh;
-} // end fltruk_NodeV::combine_hash_for_son
 
 ////////////////
 fltruk_MethodDict fltruk_ObjectV::meth_object_dict("Object");

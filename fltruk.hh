@@ -356,12 +356,12 @@ private:
 extern "C" const struct fltruk_StringV* fltruk_make_string(const std::string);
 
 struct fltruk_StringV : fltruk_Value {
-    friend const struct fltruk_StringV* fltruk_make_string(const std::string);
+    friend const struct fltruk_StringV* fltruk_make_string(const std::string&);
     const std::string strval;
     // its _vnum relates to the list in fltruk_scalar_vect
     static fltruk_MethodDict meth_string_dict;
     static uint32_t hash_string(const std::string str);
-    const std::string str_val (void) const {
+    const std::string& str_val (void) const {
         return strval;
     };
 private:
