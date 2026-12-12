@@ -293,8 +293,39 @@ fltruk_make_int(intptr_t i)
     return res;
 } // end fltruk_make_int
 
+
+////////////////
 fltruk_MethodDict fltruk_DoubleV::meth_double_dict("Double");
 
+const fltruk_DoubleV*
+fltruk_make_double(double x)
+{
+    fltruk_DoubleV*res = nullptr;
+    uint32_t h = fltruk_DoubleV::hash_double(x);
+    assert (h > 0);
+    std::lock_guard gu(fltruk_scalar_mtx);
+    size_t vlen = fltruk_scalar_vect.size();
+    assert (vlen > 0 && vlen<USHRT_MAX);
+    uint16_t num = h % vlen;
+    std::list<fltruk_Value*>& lis = fltruk_scalar_vect.at(num);
+    for (auto it: lis) {
+        const fltruk_Value* p = it;
+        assert (p != nullptr);
+        if (p->valtype() == fltruk_Vtype::DoubleTy) {
+            const fltruk_DoubleV* pd = reinterpret_cast<const fltruk_DoubleV*>(p);
+            if (pd->double_val() == x)
+                return pd;
+        }
+    };
+    res = new fltruk_DoubleV(x, num, h);
+    lis.push_back(res);
+    fltrk_nb_scalars.fetch_add(1);
+    return res;
+} // end fltruk_make_double
+
+
+
+////////////////
 fltruk_MethodDict fltruk_StringV::meth_string_dict("String");
 
 
@@ -433,14 +464,37 @@ fltruk_make_node_vlis(const struct fltruk_ObjectV*conn, unsigned nbsons, ...)
     }
 } // end fltruk_make_node_vlis
 
-const struct fltruk_NodeV* fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...)
+
+const struct fltruk_NodeV*
+fltruk_make_node_ended(const struct fltruk_ObjectV*conn, ...)
 {
-    struct fltruk_NodeV*res = nullptr;
+    const fltruk_NodeV*res = nullptr;
     if (!conn || conn->valtype() != fltruk_Vtype::ObjectTy)
         return nullptr;
-#warning fltruk_make_node_ended incomplete
-    FLTRUK_WARNING("incomplete fltruk_make_node_ended conn@%p", conn);
-    abort();
+    va_list al;
+    const fltruk_Value* curval = nullptr;
+    const fltruk_Value* smallarr[fltruk_small_size];
+    unsigned nbsons = 0;
+    va_start(al, conn);
+    do {
+        curval = va_arg(al, const fltruk_Value*);
+        if (curval) {
+            if (nbsons<fltruk_small_size)
+                smallarr[nbsons] = curval;
+            nbsons++;
+        }
+    } while(curval);
+    va_end(al);
+    if (nbsons < fltruk_small_size)
+        return fltruk_make_node_arr(conn, nbsons, smallarr);
+    const fltruk_Value**bigarr = new const fltruk_Value* [nbsons];
+    va_start(al, conn);
+    for (unsigned ix=0; ix<nbsons; ix++) {
+        bigarr[ix] = va_arg(al, const fltruk_Value*);
+    }
+    va_end(al);
+    res = fltruk_make_node_arr(conn, nbsons, bigarr);
+    delete[] bigarr;
     return res;
 } // end fltruk_make_node_ended
 
