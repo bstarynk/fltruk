@@ -52,16 +52,21 @@
 #include <mutex>
 #include <variant>
 #include <vector>
+#include <map>
 #include <list>
 #include <atomic>
+
 #include <unistr.h>             // GNU libunistring
+
+/// FLTK, see fltk.org
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <FL/Fl_Box.H>
 
 
-/// HJSON from https://github.com/hjson/hjson-cpp
-#include "hjson/hjson.h"
+/// avoid HJSON was from https://github.com/hjson/hjson-cpp
+#pragma message "avoid HJSON"
+
 
 extern "C" void* fltruk_proghdl; // for dlopen
 extern "C" int fltruk_prog_arg_cnt(void);
@@ -152,7 +157,6 @@ enum class fltruk_Selector: uint16_t {
     InputSel,
     StringSel,
     ConstValSel,
-    HjsonSel,
     _LastSel
 };
 
@@ -161,8 +165,7 @@ typedef std::variant<void*,
         std::ostream*,
         std::istream*,
         std::string,
-        const fltruk_Value*,
-        Hjson::Value
+        const fltruk_Value*
         > fltruk_Variant;
 
 typedef void fltruk_methsig_t (uint16_t /*selector*/,
