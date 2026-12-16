@@ -19,7 +19,7 @@ all: fltruk | GNUmakefile
 -include generated/$(basename $(first $(MAKECMDGOALS))).mk
 
 clean:
-	/bin/rm -vf *~ obj/*.o obj/*.so fltruk _*_.cc *.i *~ *% _*_.c
+	/bin/rm -vf *~ obj/*.o obj/*.so fltruk _*_.cc *.i *~ *% _*_.c core*
 	/bin/rm -vf *.orig *% generated/*orig generated/*%
 indent:
 	$(ASTYLE) -v $(wildcard [a-z]*.cc [a-z]*.hh)
