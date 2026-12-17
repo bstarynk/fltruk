@@ -4,8 +4,8 @@
 ## Author(s):
 ##      Basile STARYNKEVITCH, 92340 Bourg-la-Reine, France,
 ##                    <basile@starynkevitch.net>
-CC = gcc
-CXX = g++ #the Gnu C compiler
+CC ?= gcc
+CXX ?= g++ #the Gnu C compiler
 CCACHE ?= ccache
 LN ?= /bin/ln
 OPTIM ?= -Og
@@ -19,7 +19,7 @@ all: fltruk | GNUmakefile
 -include generated/$(basename $(first $(MAKECMDGOALS))).mk
 
 clean:
-	/bin/rm -vf *~ obj/*.o obj/*.so fltruk _*_.cc *.i *~ *% _*_.c core*
+	/bin/rm -vf *~ obj/*.o obj/*.so obj/fltruk _*_.cc *.i *~ *% _*_.c core*
 	/bin/rm -vf *.orig *% generated/*orig generated/*%
 indent:
 	$(ASTYLE) -v $(wildcard [a-z]*.cc [a-z]*.hh)
@@ -69,8 +69,8 @@ obj/%.so: generated/%.cc fltruk.hh | GNUmakefile get-short-git.sh
              -c $< -fPIC -shared -o $@
 
 fltruk: $(OBJECTFILES) obj/_listfiles_.o | GNUmakefile
-	$(CXX)  -UFLTRUK_LINK $(OPTIM) -g $(OBJECTFILES) obj/_listfiles_.o $(shell fltk-config --ldflags) -lunistring -o obj/fltruk
-	$(LN) --force --logical --symbolic $(shell realpath obj/fltruk) fltruk
+	$(CXX)  -UFLTRUK_LINK $(OPTIM) -g $(OBJECTFILES) obj/_listfiles_.o $(shell fltk-config --ldflags) -lunistring -ldl -lgccjit -o obj/fltruk
+	$(LN) --force --logical --symbolic --backup --verbose $(shell realpath obj/fltruk) $$HOME/bin/fltruk
 
 #obj/main-fltruk.o: main-fltruk.cc
 
