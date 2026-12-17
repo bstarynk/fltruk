@@ -58,6 +58,9 @@
 
 #include <unistr.h>             // GNU libunistring
 
+
+#include <libgccjit.h>          // see gcc.gnu.org/onlinedocs/jit
+
 /// FLTK, see fltk.org
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
