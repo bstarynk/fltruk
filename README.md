@@ -5,6 +5,11 @@ The functions called thru macros have their name ending with `fltruk`
 
 The public functions (usable in generated C code) starts with `fltruk`
 
+The ELF executable goes into your `$HOME/bin/` directory, which is
+expected to exist and to be near the beginning of your `$PATH`
+
+The [libgccjit](https://gcc.gnu.org/onlinedocs/jit) is used.
+
 The directory `generated/` should contain *generated* C code, with the exception of
 `generated/README.md` and `generated/_pseudo_.c` (to test build scripts)
 and `generated/_pseudobis_.cflags`
