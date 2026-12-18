@@ -1,11 +1,11 @@
-// file  fltruk/carb_fltruk.cbrt
+// file  fltruk/carb_fltruk.cbrt -*- c++ -*-
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Description:
  *      This file is the carburetta.com parser file of fltruk
  *      © Copyright (C) 2026, Basile Starynkevitch, France
  *       <basile@starynkevitch.net>
- * It is GPLv3+ licensed (or CeCILL in France)
+ * It is GPLv3+ licensed (or CeCILL licensed in France)
  *
  * Source code on https://github.com/bstarynk/fltruk/
  *
@@ -26,7 +26,44 @@
 #include "fltruk.hh"
 
 %prefix carbfltruk_
-
+%end_token END_OF_FILE
  
 
 extern "C" const char carbfltruk_git[] = FLTRUK_SHORTGIT;
+extern "C" constexpr unsigned carfltruk_magic_num = 0x0f37813b; //255295803
+
+%token INT
+%type INT: intptr_t
+%token_action {  _Pragma("message \"token_action for INT\"");   \
+ }
+
+%token DOUBLE
+%type DOUBLE: double
+%token_action {  _Pragma("message \"token_action for DOUBLE\"");   \
+ }
+
+%token STRING
+%type STRING: std::string
+%token_action { _Pragma("message \"token_action for STRING\"");         \
+  /*  assign $$ for STRING */                                           \
+ }
+
+
+%token NAME
+%type NAME: std::string
+%token_action {  _Pragma("message \"token_action for NAME\"");   \
+  /* assign $$ for NAME */ \
+ }
+
+
+%token DOT
+%token_action { _Pragma("message \"token_action for DOT\""); \
+  /* should assign $$ for DOT */ \
+ }
+/****************
+ **                           for Emacs...
+ ** Local Variables: ;;
+ ** mode: c++ ;;
+ ** compile-command: "make obj/_carb_fltruk.o && make" ;;
+ ** End: ;;
+ ****************/
