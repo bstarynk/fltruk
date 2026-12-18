@@ -12,7 +12,7 @@ LN ?= /bin/ln
 OPTIM ?= -Og
 CXXFLAGS += -Wall -Wextra -Weffc++ -D_GNU_SOURCE=1 $(OPTIM) -g $(shell fltk-config --cxxflags)
 ASTYLE = astyle
-SOURCEFILES:= $(wildcard *.cc)
+SOURCEFILES:= $(wildcard [a-z]*.cc)
 OBJECTFILES=$(patsubst %.cc, obj/%.o, $(SOURCEFILES))
 .PHONY: all clean indent
 all: fltruk | GNUmakefile

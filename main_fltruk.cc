@@ -60,20 +60,23 @@ usage_fltruk(void)
               << "\t# cf github.com/bstarynk/fltruk" << std::endl;
 } // end usage_fltruk
 
+extern "C" const char carbfltruk_git[]; // in carb_fltruk.cbrt
+
 static void
 version_fltruk(void)
 {
-    std::clog << fltruk_prog_argv[0] << " version:" << std::endl
-              << "\t git " << FLTRUK_SHORTGIT << std::endl
-              << "\t FLTK ABI:  " << Fl::abi_version() << std::endl
-              << "\t FLTK API:  " << Fl::api_version() << std::endl
-              << "\t libgccjit:  " << gcc_jit_version_major()
-              << "." << gcc_jit_version_minor()
-              << "." << gcc_jit_version_patchlevel() << std::endl;
-    std::clog << "\t\t cf github.com/bstarynk/fltruk"
-              << " & starynkevitch.net/Basile" << std::endl;
-    std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
-                 " (92340 Bourg-la-Reine, France)" << std::endl;
+  std::clog << fltruk_prog_argv[0] << " version:" << std::endl
+            << "\t git " << FLTRUK_SHORTGIT << std::endl
+            << "\t FLTK ABI:  " << Fl::abi_version() << std::endl
+            << "\t FLTK API:  " << Fl::api_version() << std::endl
+            << "\t libgccjit:  " << gcc_jit_version_major()
+            << "." << gcc_jit_version_minor()
+            << "." << gcc_jit_version_patchlevel() << std::endl;
+  std::clog << "\t carburetta file git:" << carbfltruk_git << std::endl;
+  std::clog << "\t\t cf github.com/bstarynk/fltruk"
+            << " & starynkevitch.net/Basile" << std::endl;
+  std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
+    " (92340 Bourg-la-Reine, France)" << std::endl;
 } // end version_fltruk
 
 /*** our arghandle_fltruk function should
