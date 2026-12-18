@@ -1,5 +1,5 @@
 // file  fltruk/carb_fltruk.cbrt
- * SPDX-License-Identifier: GPL-3.0-or-later
+/* SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Description:
  *      This file is the carburetta.com parser file of fltruk
@@ -23,8 +23,9 @@
  *    along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
- #include "fltruk.hh"
- %prefix carbfltruk_
+#include "fltruk.hh"
+
+%prefix carbfltruk_
 
  
 
