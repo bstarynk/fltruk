@@ -27,3 +27,19 @@
 
 extern "C" const char parse_fltruk_git[] = FLTRUK_SHORTGIT;
 extern "C" const char parse_fltruk_base[] = FLTRUK_BASE;
+
+const struct fltruk_Value*
+fltruk_parse_val(std::istream&ins, const std::string path, const int lin)
+{
+  if (!ins)
+    return nullptr;
+  int pby = ins.peek();
+  if (!pby)
+    return nullptr;
+#warning fltruk_parse_val needs more thinking
+  if (isdigit(pby) || pby=='+' || pby=='-') {
+    intptr_t i= 0;
+    ins >> i;
+    return fltruk_make_int(i);
+  }
+} // end fltruk_parse_val
