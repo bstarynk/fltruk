@@ -232,7 +232,10 @@ struct fltruk_MethodDict {
     }
 };                              // end fltruk_MethodDict
 
+extern "C" struct fltruk_Value*fltruk_parse_val(std::istream&ins);
+
 struct fltruk_Value {
+  friend struct fltruk_Value*fltruk_parse_val(std::istream&ins);
     const fltruk_Vtype _vtype;
 protected:
     mutable std::atomic<uint8_t> _vgc;

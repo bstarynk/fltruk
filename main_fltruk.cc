@@ -72,7 +72,6 @@ version_fltruk(void)
             << "\t libgccjit:  " << gcc_jit_version_major()
             << "." << gcc_jit_version_minor()
             << "." << gcc_jit_version_patchlevel() << std::endl;
-  std::clog << "\t carburetta file git:" << carbfltruk_git << std::endl;
   std::clog << "\t\t cf github.com/bstarynk/fltruk"
             << " & starynkevitch.net/Basile" << std::endl;
   std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
