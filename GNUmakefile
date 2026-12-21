@@ -56,7 +56,7 @@ obj/%.o: %.c | GNUmakefile get-short-git.sh
              -c $< -o $@
 
 obj/_carb_fltruk.o: _carb_fltruk_.cc | carb_fltruk.cbrt GNUmakefile get-short-git.sh
-	$(CXX) -UFLTRUK_CARBOBJ  -DFLTRUK_BASE=\"$(basename $<)\" -g $(OPTIM) \
+	$(CXX) -UFLTRUK_CARBOBJ $(shell fltk-config --cxxflags) -DFLTRUK_BASE=\"$(basename $<)\" -g $(OPTIM) \
              -DFLTRUK_SHORTGIT=\"$(shell ./get-short-git.sh carb_fltruk.cbrt)\" \
              -c $< -o $@
 
