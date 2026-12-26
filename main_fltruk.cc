@@ -51,6 +51,7 @@ usage_fltruk(void)
               << "\t --cd | -C <NEWDIR>                # change the directory to NEWDIR"
               << std::endl
               << "\t --plugin | -P <PLUGIN>            # dlopen this plugin and run its fltruk_init"
+              << std::endl
               << "                                     # with the previous ARGSTR; it should return true"
               << std::endl
               << "\t --shell | -S <SHELLCMD>           # run with system(3) the given SHELLCMD"
@@ -65,17 +66,17 @@ extern "C" const char carbfltruk_git[]; // in carb_fltruk.cbrt
 static void
 version_fltruk(void)
 {
-  std::clog << fltruk_prog_argv[0] << " version:" << std::endl
-            << "\t git " << FLTRUK_SHORTGIT << std::endl
-            << "\t FLTK ABI:  " << Fl::abi_version() << std::endl
-            << "\t FLTK API:  " << Fl::api_version() << std::endl
-            << "\t libgccjit:  " << gcc_jit_version_major()
-            << "." << gcc_jit_version_minor()
-            << "." << gcc_jit_version_patchlevel() << std::endl;
-  std::clog << "\t\t cf github.com/bstarynk/fltruk"
-            << " & starynkevitch.net/Basile" << std::endl;
-  std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
-    " (92340 Bourg-la-Reine, France)" << std::endl;
+    std::clog << fltruk_prog_argv[0] << " version:" << std::endl
+              << "\t git " << FLTRUK_SHORTGIT << std::endl
+              << "\t FLTK ABI:  " << Fl::abi_version() << std::endl
+              << "\t FLTK API:  " << Fl::api_version() << std::endl
+              << "\t libgccjit:  " << gcc_jit_version_major()
+              << "." << gcc_jit_version_minor()
+              << "." << gcc_jit_version_patchlevel() << std::endl;
+    std::clog << "\t\t cf github.com/bstarynk/fltruk"
+              << " & starynkevitch.net/Basile" << std::endl;
+    std::clog << "\t author: Basile STARYNKEVITCH <basile@starynkevitch.net>"
+                 " (92340 Bourg-la-Reine, France)" << std::endl;
 } // end version_fltruk
 
 /*** our arghandle_fltruk function should
@@ -233,6 +234,18 @@ warned_at_fltruk(const char*fil, int lin, const char*fun)
 
 /// GDB can put a breakpoint inside
 void
+fatal_at_fltruk(const char*fil, int lin, const char*fun)
+{
+    assert (fil);
+    assert (lin);
+    assert (fun);
+    abort();
+} // end fatal_at_fltruk
+
+
+
+/// GDB can put a breakpoint inside
+void
 verbal_at_fltruk(const char*fil, int lin, const char*fun)
 {
     assert (fil);
@@ -259,9 +272,9 @@ fltruk_program_name(void)
     static char progname[4096+4];
     assert(sysconf(PATH_MAX) < (long) sizeof(progname)-2);
     if (!progname[0]) {
-        if (!realpath(fltruk_prog_argv[0], progname))
-            FLTRUK_WARNING("%s: realpath of program failure (%s)",
-                           fltruk_prog_argv[0], strerror(errno));
+        ssize_t s = readlink("/proc/self/exe", progname, sizeof(progname)-1);
+        if (s<0)
+            FLTRUK_FATAL("failed to readline /proc/self/exe");
     };
     return progname;
 } // end fltruk_program_name
@@ -344,7 +357,7 @@ main(int argc, char**argv)
         snprintf(fltruk_progbuf_env, sizeof(fltruk_progbuf_env)-1,
                  "FLTRUK_PROGRAM=%s", fltruk_program_name());
         putenv(fltruk_progbuf_env);
-    };
+    }
     fltruk_initialize_values();
     int r = Fl::args(argc, argv, iarg, arghandle_fltruk);
     assert (r>=0);

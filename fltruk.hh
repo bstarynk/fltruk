@@ -110,6 +110,26 @@ if (asprintf(&buf##FLTRUK_BASE##Lin,Fmt,##__VA_ARGS__)<0)       \
   FLTRUK_WARNING_AT(__FILE__,__LINE__,__func__,Fmt,##__VA_ARGS__)
 
 
+extern "C" void fatal_at_fltruk(const char*fil, int lin, const char*fun) __attribute__((noreturn)); // for GDB
+#define FLTRUK_FATAL_AT2(Fil,Lin,Func,Fmt,...) do {             \
+char*buf##FLTRUK_BASE##Lin = nullptr;                           \
+if (asprintf(&buf##FLTRUK_BASE##Lin,Fmt,##__VA_ARGS__)<0)       \
+  abort();                                                      \
+ assert(buf##FLTRUK_BASE##Lin);                                 \
+ Fl::fatal("Fltruk FATAL (%s:%d <%s>) %s",                      \
+             (Fil), (Lin), (Func),                              \
+             buf##FLTRUK_BASE##Lin);                            \
+ fatal_at_fltruk(Fil,Lin,Func);                                 \
+ abort();                                                       \
+} while(0)
+
+#define FLTRUK_FATAL_AT(Fil,Lin,Func,Fmt,...) \
+  FLTRUK_FATAL_AT2(Fil,Lin,Func,Fmt,##__VA_ARGS__)
+
+#define FLTRUK_FATAL(Fmt,...) \
+  FLTRUK_FATAL_AT(__FILE__,__LINE__,__func__,Fmt,##__VA_ARGS__)
+
+
 
 extern "C" void verbal_at_fltruk(const char*fil, int lin, const char*fun); // for GDB
 #define FLTRUK_VERBOSE_AT2(Fil,Lin,Func,Fmt,...) do {           \
@@ -235,7 +255,7 @@ struct fltruk_MethodDict {
 extern "C" const struct fltruk_Value*fltruk_parse_val(std::istream&ins, const std::string path, const int lin);
 
 struct fltruk_Value {
-  friend const struct fltruk_Value*fltruk_parse_val(std::istream&ins, const std::string path, const int lin);
+    friend const struct fltruk_Value*fltruk_parse_val(std::istream&ins, const std::string path, const int lin);
     const fltruk_Vtype _vtype;
 protected:
     mutable std::atomic<uint8_t> _vgc;
